@@ -1,0 +1,8 @@
+import { useNavigate } from 'react-router-dom';
+import { RotateCcw, Coffee, Megaphone, Users, MessageCircle, BarChart3, MapPin, Bell, Phone, ChevronRight } from 'lucide-react';
+export default function AgentAppPage(){
+ const navigate=useNavigate();
+ const actions=[['Restart Calling','phone','#8a6ff0'],['Take Break','break','#ef7e67'],['My Campaigns','campaign','#20a6a1'],['My Leads','leads','#4c7fcb'],['WhatsApp','whatsapp','#27a58b'],['Reports','reports','#b48c1e'],['Walk-in Lead','walkin','#df6e91'],['Notifications','notifications','#7e73dc']];
+ const Icon=({name})=>name==='phone'?<Phone/>:name==='break'?<Coffee/>:name==='campaign'?<Megaphone/>:name==='leads'?<Users/>:name==='whatsapp'?<MessageCircle/>:name==='reports'?<BarChart3/>:name==='walkin'?<MapPin/>:<Bell/>;
+ return <div className="agent-demo"><div className="phone-frame"><div className="phone-speaker"/><div className="agent-screen"><header><div><small>Good morning</small><strong>{localStorage.getItem('dialmitra_user')?'Agent':'Arya K'}</strong></div><span className="avatar">A</span></header><section className="agent-banner"><div><small>Calling status</small><strong>Ready to call</strong></div><button onClick={()=>navigate('/calls')}><RotateCcw size={15}/>Restart</button></section><div className="agent-grid">{actions.map(([label,key,color])=><button key={key} onClick={()=>navigate(key==='campaign'?'/campaigns':key==='leads'?'/leads':key==='whatsapp'?'/whatsapp':key==='reports'?'/reports':'/dashboard')}><span style={{background:color}}><Icon name={key}/></span><strong>{label}</strong></button>)}</div><button className="agent-footer" onClick={()=>navigate('/leads')}><span><Users/>My active leads</span><ChevronRight/></button></div></div></div>
+}
