@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema({
   },
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
   assignedAgents: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  assignedTeamLeaders: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   avatarColor: { type: String, default: '#6C5CE7' },
 }, { timestamps: true });
 
