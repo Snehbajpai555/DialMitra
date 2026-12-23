@@ -6,7 +6,7 @@ import { parseImportFile } from '../utils/parseImportFile';
 import { useToast } from '../components/Toast';
 
 const LEVEL = { admin: 4, manager: 3, team_leader: 2, agent: 1 };
-const emptyForm = { name: '', email: '', phone: '', password: '', role: 'agent', status: 'active', assignedAgents: [] };
+const emptyForm = { name: '', email: '', phone: '', password: '', role: 'agent', status: 'active', assignedAgents: [], teamLeaderId: '' };
 const inputClass = 'w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500';
 const teamTabs = ['Agent', 'Team Leader', 'Calling History'];
 const callTabs = ['Import', 'Interested', 'Not Interested', 'Call Data', 'Manage Data'];
@@ -56,6 +56,7 @@ export default function People() {
   }, [canManageTeam, loadTeam, loadCalls]);
 
   const agents = useMemo(() => users.filter((user) => user.role === 'agent'), [users]);
+  const teamLeaders = useMemo(() => users.filter((user) => user.role === 'team_leader'), [users]);
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLowerCase();
     return users.filter((user) => (section === 'Team Leader'
@@ -86,10 +87,12 @@ export default function People() {
 
   function openEdit(user) {
     setEditing(user);
+    const currentLeader = teamLeaders.find((leader) => (leader.assignedAgents || []).some((agent) => String(agent._id || agent) === String(user._id)));
     setForm({
       name: user.name || '', email: user.email || '', phone: user.phone || '', password: '',
       role: user.role, status: user.status || 'active',
       assignedAgents: (user.assignedAgents || []).map((agent) => String(agent._id || agent)),
+      teamLeaderId: currentLeader ? String(currentLeader._id) : '',
     });
     setFormError('');
     setShowForm(true);
@@ -101,10 +104,27 @@ export default function People() {
     setFormError('');
     try {
       const payload = { ...form };
+      const selectedLeaderId = payload.teamLeaderId;
+      delete payload.teamLeaderId;
       if (!payload.password) delete payload.password;
       if (payload.role !== 'team_leader') delete payload.assignedAgents;
+      let savedUser = editing;
       if (editing) await api.patch(`/team/${editing._id}`, payload);
-      else await api.post('/team', payload);
+      else {
+        const { data } = await api.post('/team', payload);
+        savedUser = data?.user || data;
+      }
+      if (form.role === 'agent' && savedUser?._id) {
+        const agentId = String(savedUser._id);
+        await Promise.all(teamLeaders.map(async (leader) => {
+          const currentIds = (leader.assignedAgents || []).map((agent) => String(agent._id || agent));
+          const shouldHave = String(leader._id) === String(selectedLeaderId);
+          const hasAgent = currentIds.includes(agentId);
+          if (shouldHave === hasAgent) return;
+          const nextIds = shouldHave ? [...currentIds, agentId] : currentIds.filter((id) => id !== agentId);
+          await api.patch(`/team/${leader._id}`, { assignedAgents: nextIds });
+        }));
+      }
       setShowForm(false);
       await loadTeam();
       toast(editing ? 'Team member updated' : `${ROLE_LABEL[form.role]} created`);
@@ -255,6 +275,15 @@ export default function People() {
               <input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="Email" className={inputClass} />
               <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} placeholder="Phone" className={inputClass} />
               <input type="password" required={!editing} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder={editing ? 'New password (optional)' : 'Temporary password'} className={inputClass} />
+              {form.role === 'agent' && (
+                <label className="text-xs font-bold text-slate-600">Assign Team Leader
+                  <select value={form.teamLeaderId} onChange={(event) => setForm({ ...form, teamLeaderId: event.target.value })} className={`${inputClass} mt-1.5`}>
+                    <option value="">No Team Leader (Unassigned)</option>
+                    {teamLeaders.map((leader) => <option key={leader._id} value={leader._id}>{leader.name}</option>)}
+                  </select>
+                  {teamLeaders.length === 0 && <span className="mt-1 block font-normal text-slate-500">Pehle Team Leader banao, fir yahan dikhega.</span>}
+                </label>
+              )}
               {form.role === 'team_leader' && <fieldset className="rounded-xl border border-slate-200 p-3"><legend className="px-1 text-xs font-bold text-slate-600">Assigned agents</legend><div className="max-h-36 space-y-2 overflow-y-auto">{agents.map((agent) => <label key={agent._id} className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={form.assignedAgents.includes(String(agent._id))} onChange={(event) => setForm((current) => ({ ...current, assignedAgents: event.target.checked ? [...current.assignedAgents, String(agent._id)] : current.assignedAgents.filter((id) => id !== String(agent._id)) }))} />{agent.name}</label>)}{agents.length === 0 && <p className="text-xs text-slate-500">Create agents first to assign them.</p>}</div></fieldset>}
               {editing && <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className={inputClass}><option value="active">Active</option><option value="inactive">Inactive</option></select>}
             </div>
