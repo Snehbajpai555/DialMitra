@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownToLine, Headphones, Pause, PhoneCall, PhoneMissed, Timer, Volume2 } from 'lucide-react';
+import { ArrowDownToLine, Headphones, Pause, PhoneCall, PhoneMissed, Timer, Volume2, X } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, PageFrame, PageHeader, SearchBox, SelectFilter, StatCard } from '../components/PagePrimitives';
 import { useToast } from '../components/Toast';
@@ -16,6 +16,7 @@ export default function CallHistory() {
   const [search, setSearch] = useState('');
   const [playingId, setPlayingId] = useState(null);
   const [progress, setProgress] = useState({});
+  const [selectedCard, setSelectedCard] = useState(null);
   const toast = useToast();
 
   useEffect(() => {
@@ -59,11 +60,19 @@ export default function CallHistory() {
   const missed = filtered.filter((call) => call.outcome === 'Missed' || call.outcome === 'No Answer').length;
   const avg = filtered.length ? Math.round(filtered.reduce((sum, call) => sum + Number(call.duration || 0), 0) / filtered.length) : 0;
   const stats = [
-    { label: 'Total Calls', value: filtered.length, note: `In the last ${range.toLowerCase()}`, Icon: PhoneCall, tint: 'indigo' },
-    { label: 'Connected', value: connected, note: 'Successful conversations', Icon: Headphones, tint: 'emerald' },
-    { label: 'Missed', value: missed, note: 'Missed or unanswered', Icon: PhoneMissed, tint: 'red' },
-    { label: 'Avg Duration', value: durationLabel(avg), note: 'Average call length', Icon: Timer, tint: 'amber' },
+    { label: 'Total Calls', value: filtered.length, note: `In the last ${range.toLowerCase()} - Click for details`, Icon: PhoneCall, tint: 'indigo' },
+    { label: 'Connected', value: connected, note: 'Successful conversations - Click for details', Icon: Headphones, tint: 'emerald' },
+    { label: 'Missed', value: missed, note: 'Missed or unanswered - Click for details', Icon: PhoneMissed, tint: 'red' },
+    { label: 'Avg Duration', value: durationLabel(avg), note: 'Average call length - Click for details', Icon: Timer, tint: 'amber' },
   ];
+
+  const detailCalls = useMemo(() => {
+    if (!selectedCard) return [];
+    if (selectedCard === 'Connected') return filtered.filter((call) => call.outcome === 'Connected');
+    if (selectedCard === 'Missed') return filtered.filter((call) => call.outcome === 'Missed' || call.outcome === 'No Answer');
+    if (selectedCard === 'Avg Duration') return [...filtered].sort((a, b) => Number(b.duration || 0) - Number(a.duration || 0));
+    return filtered;
+  }, [filtered, selectedCard]);
 
   function play(call) {
     if (playingId === call.id) { setPlayingId(null); return; }
@@ -72,20 +81,29 @@ export default function CallHistory() {
     setPlayingId(call.id);
   }
 
+  const callsTable = (list) => (
+    <div className="overflow-x-auto"><table className="w-full min-w-[790px] text-left"><thead className="bg-slate-50/80 text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3">Person</th><th className="px-4 py-3">Agent</th><th className="px-4 py-3">Outcome</th><th className="px-4 py-3">Duration</th><th className="px-4 py-3">Date and time</th><th className="px-4 py-3">Recording</th></tr></thead><tbody className="divide-y divide-slate-100">{list.map((call) => <tr key={call.id} className="hover:bg-indigo-50/30"><td className="px-5 py-3.5"><span className="block text-sm font-bold text-slate-800">{call.name}</span><span className="mt-1 block text-xs text-slate-400">{call.phone}</span></td><td className="px-4 py-3.5 text-sm text-slate-600">{call.agent}</td><td className="px-4 py-3.5"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${call.outcome === 'Connected' ? 'bg-emerald-50 text-emerald-700' : call.outcome === 'Busy' ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600'}`}>{call.outcome}</span></td><td className="px-4 py-3.5 text-sm text-slate-600">{durationLabel(call.duration)}</td><td className="px-4 py-3.5 text-xs text-slate-500">{new Date(call.date).toLocaleString()}</td><td className="px-4 py-3.5"><div className="flex min-w-[110px] items-center gap-2"><button onClick={() => play(call)} aria-label={`${playingId === call.id ? 'Pause' : 'Play'} recording for ${call.name}`} className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">{playingId === call.id ? <Pause size={15} /> : <Volume2 size={15} />}</button><div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-indigo-600 transition-all" style={{ width: `${progress[call.id] || 0}%` }} /></div></div></td></tr>)}</tbody></table>{list.length === 0 && <div className="p-10 text-center text-sm text-slate-500">Is card me koi record nahi hai.</div>}</div>
+  );
+
   return <PageFrame>
     <PageHeader title="Call History" subtitle="Review team conversations, outcomes, and call recordings." tabs={['All calls', 'Recordings']} activeTab={activeTab} onTabChange={setActiveTab}
       filter={<SelectFilter label="Date range" value={range} onChange={setRange} options={['Today', '7 Days', '30 Days'].map((value) => ({ value, label: value }))} />}
       action={<button onClick={() => { downloadCsv('dialmitra-call-history.csv', filtered.map((call) => ({ ...call, duration: durationLabel(call.duration) })), [['name', 'Name'], ['phone', 'Phone'], ['agent', 'Agent'], ['outcome', 'Outcome'], ['duration', 'Duration'], ['date', 'Date']]); toast('Call history exported'); }} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"><ArrowDownToLine size={16} />Export CSV</button>}
     />
-    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map((stat) => <StatCard key={stat.label} {...stat} />)}</div>
+    <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map((stat) => <button key={stat.label} type="button" onClick={() => setSelectedCard(selectedCard === stat.label ? null : stat.label)} className={`cursor-pointer text-left transition hover:-translate-y-0.5 ${selectedCard === stat.label ? 'rounded-2xl ring-2 ring-indigo-500' : ''}`}><StatCard {...stat} /></button>)}</div>
+
+    {selectedCard && <Card className="mb-4 overflow-hidden">
+      <div className="flex items-center justify-between border-b border-slate-100 p-4"><div><h2 className="font-bold text-slate-900">{selectedCard} - Full Details</h2><p className="mt-1 text-xs text-slate-500">{detailCalls.length} records{selectedCard === 'Avg Duration' ? ` - Average: ${durationLabel(avg)}` : ''}</p></div><button onClick={() => setSelectedCard(null)} aria-label="Close details" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X size={18} /></button></div>
+      {callsTable(detailCalls)}
+    </Card>}
+
     <div className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
       <Card className="p-4 sm:p-5"><div className="mb-3"><h2 className="font-bold text-slate-900">Call activity</h2><p className="mt-1 text-xs text-slate-500">Total calls compared with connected calls</p></div><div className="h-[240px]"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData}><CartesianGrid stroke="#F1F5F9" strokeDasharray="3 3" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip /><Area type="monotone" dataKey="calls" name="Calls" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.1} strokeWidth={2} /><Area type="monotone" dataKey="connected" name="Connected" stroke="#059669" fill="#059669" fillOpacity={0.06} strokeWidth={2} /></AreaChart></ResponsiveContainer></div></Card>
       <Card className="p-4 sm:p-5"><div className="mb-3"><h2 className="font-bold text-slate-900">Connected by period</h2><p className="mt-1 text-xs text-slate-500">Conversation outcomes for selected date range</p></div><div className="h-[240px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData}><CartesianGrid stroke="#F1F5F9" strokeDasharray="3 3" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip /><Bar dataKey="connected" name="Connected" fill="#4F46E5" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div></Card>
     </div>
     <Card className="overflow-hidden">
       <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center lg:justify-between"><div><h2 className="font-bold text-slate-900">{activeTab === 'Recordings' ? 'Call recordings' : 'Recent calls'}</h2><p className="mt-1 text-xs text-slate-500">{filtered.length} call records</p></div><div className="flex flex-wrap gap-2"><SearchBox value={search} onChange={setSearch} placeholder="Search name or phone" /><SelectFilter label="Filter outcome" value={outcome} onChange={setOutcome} options={['All outcomes', 'Connected', 'Missed', 'Busy', 'No Answer'].map((value) => ({ value, label: value }))} /></div></div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[790px] text-left"><thead className="bg-slate-50/80 text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3">Person</th><th className="px-4 py-3">Agent</th><th className="px-4 py-3">Outcome</th><th className="px-4 py-3">Duration</th><th className="px-4 py-3">Date and time</th><th className="px-4 py-3">Recording</th></tr></thead><tbody className="divide-y divide-slate-100">{filtered.map((call) => <tr key={call.id} className="hover:bg-indigo-50/30"><td className="px-5 py-3.5"><span className="block text-sm font-bold text-slate-800">{call.name}</span><span className="mt-1 block text-xs text-slate-400">{call.phone}</span></td><td className="px-4 py-3.5 text-sm text-slate-600">{call.agent}</td><td className="px-4 py-3.5"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${call.outcome === 'Connected' ? 'bg-emerald-50 text-emerald-700' : call.outcome === 'Busy' ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600'}`}>{call.outcome}</span></td><td className="px-4 py-3.5 text-sm text-slate-600">{durationLabel(call.duration)}</td><td className="px-4 py-3.5 text-xs text-slate-500">{new Date(call.date).toLocaleString()}</td><td className="px-4 py-3.5"><div className="flex min-w-[110px] items-center gap-2"><button onClick={() => play(call)} aria-label={`${playingId === call.id ? 'Pause' : 'Play'} recording for ${call.name}`} className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">{playingId === call.id ? <Pause size={15} /> : <Volume2 size={15} />}</button><div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-indigo-600 transition-all" style={{ width: `${progress[call.id] || 0}%` }} /></div></div></td></tr>)}</tbody></table></div>
-      {filtered.length === 0 && <div className="p-10 text-center text-sm text-slate-500">No calls match the selected filters.</div>}
+      {callsTable(filtered)}
     </Card>
   </PageFrame>;
 }
