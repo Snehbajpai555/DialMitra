@@ -12,7 +12,7 @@ import { protect, authorize } from '../middleware/auth.js';
 const router = express.Router();
 const supervisors = ['admin', 'manager', 'team_leader'];
 const managers = ['admin', 'manager'];
-const visibleAgentIds = (user) => user.role === 'team_leader' ? (user.assignedAgents || []) : [user._id];
+const visibleAgentIds = (user) => user.role === 'team_leader' ? [user._id, ...(user.assignedAgents || [])] : [user._id];
 const contactScope = (user) => user.role === 'admin' || user.role === 'manager'
   ? {}
   : { owner: { $in: visibleAgentIds(user) } };
