@@ -26,7 +26,7 @@ export function Card({ children, className = '', ...props }) {
   return <section className={`card-hover rounded-2xl border border-slate-100 bg-white shadow-sm ${className}`} {...props}>{children}</section>;
 }
 
-export function StatCard({ label, value, note, Icon, tint = 'indigo' }) {
+export function StatCard({ label, value, note, Icon, tint = 'indigo', onClick, selected = false }) {
   const accents = {
     indigo: 'bg-indigo-50 text-indigo-600',
     emerald: 'bg-emerald-50 text-emerald-600',
@@ -34,7 +34,7 @@ export function StatCard({ label, value, note, Icon, tint = 'indigo' }) {
     sky: 'bg-sky-50 text-sky-700',
     red: 'bg-red-50 text-red-600',
   };
-  return <Card className="p-4 sm:p-5"><div className="flex items-start justify-between gap-2"><div><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{value}</p>{note && <p className="mt-1 text-xs text-slate-400">{note}</p>}</div><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${accents[tint]}`}><Icon size={19} /></span></div></Card>;
+  return <Card onClick={onClick} className={`p-4 sm:p-5 ${onClick ? 'cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md' : ''} ${selected ? 'ring-2 ring-indigo-500' : ''}`}><div className="flex items-start justify-between gap-2"><div><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{value}</p>{note && <p className="mt-1 text-xs text-slate-400">{note}</p>}{onClick && <p className="mt-1 text-[11px] font-bold text-indigo-600">{selected ? 'Details open - click to close' : 'Click for details'}</p>}</div><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${accents[tint]}`}><Icon size={19} /></span></div></Card>;
 }
 
 export function SearchBox({ value, onChange, placeholder = 'Search...' }) {
