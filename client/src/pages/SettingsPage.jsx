@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Bell, Building2, Check, CreditCard, ShieldCheck, UserRound } from 'lucide-react';
+import { Bell, Building2, Check, CreditCard, Moon, Palette, ShieldCheck, Sun, UserRound } from 'lucide-react';
 import { Card, fieldClass, labelClass, PageFrame, PageHeader } from '../components/PagePrimitives';
 import { useToast } from '../components/Toast';
 import { getStored, setStored } from '../utils/storage';
+import { useTheme } from '../context/ThemeContext';
 
 const tabs = [
   { label: 'Profile', Icon: UserRound },
+  { label: 'Theme', Icon: Palette },
   { label: 'Workspace', Icon: Building2 },
   { label: 'Notifications', Icon: Bell },
   { label: 'Billing', Icon: CreditCard },
@@ -25,6 +27,7 @@ export default function SettingsPage() {
   const [workspace, setWorkspace] = useState(() => getStored('dialmitra_workspace') || { name: profile.company || 'DialMitra Workspace', timezone: 'Asia/Kolkata', industry: 'Technology' });
   const [plan, setPlan] = useState(() => getStored('dialmitra_plan') || 'Plus');
   const [billingView, setBillingView] = useState('overview');
+  const { theme, accent, accents, setTheme, setAccent } = useTheme();
   const toast = useToast();
   const currentTab = useMemo(() => tabs.find((tab) => tab.label === activeTab), [activeTab]);
 
@@ -67,6 +70,32 @@ export default function SettingsPage() {
       </nav></Card>
       <Card className="min-h-[450px] p-5 sm:p-7">
         <div className="mb-6 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-600">{currentTab && <currentTab.Icon size={19} />}</span><div><h2 className="font-extrabold text-slate-900">{activeTab} settings</h2><p className="mt-1 text-xs text-slate-500">Changes are saved to this browser profile.</p></div></div>
+        {activeTab === 'Theme' && <div className="max-w-3xl space-y-8">
+          <section>
+            <h3 className="text-sm font-extrabold text-slate-900">Appearance</h3>
+            <p className="mt-1 text-xs text-slate-500">Choose a light or dark workspace. Your selection applies immediately.</p>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[{ value: 'light', label: 'Light theme', Icon: Sun, description: 'Bright surfaces for daytime work.' }, { value: 'dark', label: 'Dark theme', Icon: Moon, description: 'A softer, low-light workspace.' }].map(({ value, label, Icon, description }) => <button key={value} type="button" aria-pressed={theme === value} onClick={() => setTheme(value)} className={`rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 ${theme === value ? 'border-indigo-400 bg-indigo-50 ring-2 ring-indigo-100' : 'border-slate-200 bg-white hover:bg-slate-50'}`}>
+                <span className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-100 text-indigo-700"><Icon size={19} /></span><span className="text-sm font-extrabold text-slate-900">{label}</span>{theme === value && <Check size={17} className="ml-auto text-indigo-600" />}</span>
+                <span className="mt-3 block text-xs text-slate-500">{description}</span>
+              </button>)}
+            </div>
+          </section>
+          <section>
+            <h3 className="text-sm font-extrabold text-slate-900">Accent colour</h3>
+            <p className="mt-1 text-xs text-slate-500">Choose the highlight colour used for buttons, navigation, and charts.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {accents.map((name) => {
+                const swatches = { Indigo: '#4f46e5', Purple: '#9333ea', Emerald: '#059669', Rose: '#e11d48', Orange: '#ea580c' };
+                return <button key={name} type="button" aria-pressed={accent === name} onClick={() => setAccent(name)} className={`flex items-center gap-3 rounded-xl border p-3 text-left transition hover:-translate-y-0.5 ${accent === name ? 'border-indigo-400 bg-indigo-50 ring-2 ring-indigo-100' : 'border-slate-200 bg-white hover:bg-slate-50'}`}>
+                  <span className="h-7 w-7 rounded-full shadow-sm ring-2 ring-white" style={{ backgroundColor: swatches[name] }} />
+                  <span className="text-sm font-bold text-slate-800">{name}</span>
+                  {accent === name && <Check size={16} className="ml-auto text-indigo-600" />}
+                </button>;
+              })}
+            </div>
+          </section>
+        </div>}
         {activeTab === 'Profile' && <form onSubmit={saveProfile} className="max-w-2xl space-y-4"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label><span className={labelClass}>Full name</span><input required value={profile.name} onChange={(event) => setProfile((current) => ({ ...current, name: event.target.value }))} className={fieldClass} placeholder="Your name" /></label>
           <label><span className={labelClass}>Email address</span><input required type="email" value={profile.email} onChange={(event) => setProfile((current) => ({ ...current, email: event.target.value }))} className={fieldClass} placeholder="you@company.in" /></label>

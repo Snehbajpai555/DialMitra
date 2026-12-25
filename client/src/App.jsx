@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import AdminLayout from './layouts/AdminLayout';
 import { ToastProvider } from './components/Toast';
 import ProtectedRoute from './components/ProtectedRoute';
+import { ThemeProvider } from './context/ThemeContext';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -27,34 +28,36 @@ function Protected({ children }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#F6F7FB] text-sm font-semibold text-slate-500">Loading DialMitra...</main>}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#F6F7FB] text-sm font-semibold text-slate-500">Loading DialMitra...</main>}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
 
-            <Route element={<Protected><AdminLayout /></Protected>}>
-              <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><DashboardPage /></ProtectedRoute>} />
-              <Route path="/contacts" element={<ProtectedRoute path="/contacts"><People /></ProtectedRoute>} />
-              <Route path="/leads" element={<ProtectedRoute path="/leads"><Opportunities /></ProtectedRoute>} />
-              <Route path="/pipeline" element={<ProtectedRoute path="/pipeline"><SalesFlow /></ProtectedRoute>} />
-              <Route path="/campaigns" element={<ProtectedRoute path="/campaigns"><Drives /></ProtectedRoute>} />
-              <Route path="/call-logs" element={<ProtectedRoute path="/call-logs"><CallHistory /></ProtectedRoute>} />
-              <Route path="/ai-agent" element={<ProtectedRoute path="/ai-agent"><MitraAI /></ProtectedRoute>} />
-              <Route path="/templates" element={<ProtectedRoute path="/templates"><TemplatesPage /></ProtectedRoute>} />
-              <Route path="/reports" element={<ProtectedRoute path="/reports"><Insights /></ProtectedRoute>} />
-              <Route path="/whatsapp" element={<ProtectedRoute path="/whatsapp"><WhatsAppPage /></ProtectedRoute>} />
-              <Route path="/settings" element={<ProtectedRoute path="/settings"><SettingsPage /></ProtectedRoute>} />
-              <Route path="/help" element={<ProtectedRoute path="/help"><HelpPage /></ProtectedRoute>} />
-              <Route path="/calls" element={<ProtectedRoute path="/call-logs"><CallHistory /></ProtectedRoute>} />
-              <Route path="/ai-calling" element={<ProtectedRoute path="/ai-agent"><MitraAI /></ProtectedRoute>} />
-            </Route>
+              <Route element={<Protected><AdminLayout /></Protected>}>
+                <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><DashboardPage /></ProtectedRoute>} />
+                <Route path="/contacts" element={<ProtectedRoute path="/contacts"><People /></ProtectedRoute>} />
+                <Route path="/leads" element={<ProtectedRoute path="/leads"><Opportunities /></ProtectedRoute>} />
+                <Route path="/pipeline" element={<ProtectedRoute path="/pipeline"><SalesFlow /></ProtectedRoute>} />
+                <Route path="/campaigns" element={<ProtectedRoute path="/campaigns"><Drives /></ProtectedRoute>} />
+                <Route path="/call-logs" element={<ProtectedRoute path="/call-logs"><CallHistory /></ProtectedRoute>} />
+                <Route path="/ai-agent" element={<ProtectedRoute path="/ai-agent"><MitraAI /></ProtectedRoute>} />
+                <Route path="/templates" element={<ProtectedRoute path="/templates"><TemplatesPage /></ProtectedRoute>} />
+                <Route path="/reports" element={<ProtectedRoute path="/reports"><Insights /></ProtectedRoute>} />
+                <Route path="/whatsapp" element={<ProtectedRoute path="/whatsapp"><WhatsAppPage /></ProtectedRoute>} />
+                <Route path="/settings" element={<ProtectedRoute path="/settings"><SettingsPage /></ProtectedRoute>} />
+                <Route path="/help" element={<ProtectedRoute path="/help"><HelpPage /></ProtectedRoute>} />
+                <Route path="/calls" element={<ProtectedRoute path="/call-logs"><CallHistory /></ProtectedRoute>} />
+                <Route path="/ai-calling" element={<ProtectedRoute path="/ai-agent"><MitraAI /></ProtectedRoute>} />
+              </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </ToastProvider>
-    </AuthProvider>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </ToastProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
