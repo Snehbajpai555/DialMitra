@@ -201,7 +201,7 @@ export default function People() {
   const canCreate = canManageTeam && LEVEL[myRole] > LEVEL[addRole];
 
   return (
-    <div className="mx-auto w-full max-w-[1450px] p-4 sm:p-6">
+    <div className="team-page mx-auto w-full max-w-[1450px] p-4 sm:p-6">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-extrabold tracking-tight text-slate-900">Team</h1>

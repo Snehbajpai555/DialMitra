@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, Target, GitBranch, Megaphone, PhoneCall, Sparkles, MessageCircle, FileText, BarChart3, Settings, LifeBuoy, Bell, LogOut, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { LayoutDashboard, Users, Target, GitBranch, Megaphone, PhoneCall, Sparkles, MessageCircle, FileText, BarChart3, Settings, LifeBuoy, Bell, LogOut, ChevronLeft, ChevronRight, Search, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { canAccess, getRole, ROLE_LABEL } from '../utils/roles';
 
@@ -25,6 +25,7 @@ const bottomMenu = [
 export default function AdminLayout() {
   const [user, setUser] = useState(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,6 +46,9 @@ export default function AdminLayout() {
     logout();
     navigate('/');
   };
+  const closeMobileMenu = () => {
+    if (window.matchMedia('(max-width: 767px)').matches) setMobileOpen(false);
+  };
 
   const handleSearch = (e) => {
     if (e.key !== 'Enter' || !search.trim()) return;
@@ -57,8 +61,9 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F6F7FB] font-sans">
-      <aside className="fixed left-0 top-0 h-screen bg-[#0B0B22] text-white flex flex-col z-20 transition-all duration-300" style={{ width: collapsed ? '76px' : '260px' }}>
+    <div className="admin-shell flex min-h-screen bg-[#F6F7FB] font-sans">
+      {mobileOpen && <button aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-[15] bg-slate-950/45 md:hidden" />}
+      <aside className={`admin-sidebar fixed left-0 top-0 z-20 flex h-screen flex-col bg-[#0B0B22] text-white transition-all duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`} style={{ width: collapsed ? '76px' : '260px' }}>
         <div className="flex items-center gap-3 px-5 h-[68px] border-b border-white/10">
           <div className="w-9 h-9 rounded-xl bg-indigo-600 grid place-items-center font-extrabold text-[18px] shrink-0">D</div>
           {!collapsed && (
@@ -76,7 +81,7 @@ export default function AdminLayout() {
           {!collapsed && <div className="text-[11px] font-bold tracking-widest text-white/40 px-3 mb-2">MAIN MENU</div>}
           <nav className="flex flex-col gap-1">
             {visibleMenu.map(({ label, path, Icon }) => (
-              <NavLink key={path} to={path} className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition ${isActive ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
+              <NavLink key={path} to={path} onClick={closeMobileMenu} className={({ isActive }) => `sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition ${isActive ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                 <Icon size={18} className="shrink-0" />
                 {!collapsed && <span>{label}</span>}
                 {!collapsed && label === 'Mitra AI' && <span className="ml-auto text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">NEW</span>}
@@ -88,7 +93,7 @@ export default function AdminLayout() {
           {!collapsed && <div className="text-[11px] font-bold tracking-widest text-white/40 px-3 mb-2">SUPPORT</div>}
           <nav className="flex flex-col gap-1">
             {visibleBottomMenu.map(({ label, path, Icon }) => (
-              <NavLink key={path} to={path} className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition ${isActive ? 'bg-indigo-600 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
+              <NavLink key={path} to={path} onClick={closeMobileMenu} className={({ isActive }) => `sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition ${isActive ? 'bg-indigo-600 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                 <Icon size={18} className="shrink-0" />
                 {!collapsed && <span>{label}</span>}
               </NavLink>
@@ -116,8 +121,9 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 transition-all duration-300" style={{ marginLeft: collapsed ? '76px' : '260px' }}>
+      <div className="admin-workspace flex min-w-0 flex-1 flex-col transition-all duration-300" style={{ marginLeft: collapsed ? '76px' : '260px' }}>
         <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200 h-[68px] flex items-center gap-4 px-6">
+          <button onClick={() => setMobileOpen(true)} aria-label="Open navigation" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 md:hidden"><Menu size={19} /></button>
           <div className="flex-1">
             <div className="relative w-full max-w-[420px]">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -151,7 +157,7 @@ export default function AdminLayout() {
           </button>
         </header>
 
-        <main className="flex-1 w-full">
+        <main className="admin-main flex-1 w-full">
           <Outlet />
         </main>
       </div>

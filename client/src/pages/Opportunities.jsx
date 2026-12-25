@@ -177,7 +177,7 @@ export default function Opportunities() {
   const setSelected = (id, checked) => setSelectedIds((current) => checked ? [...new Set([...current, id])] : current.filter((value) => value !== id));
 
   return (
-    <div className="mx-auto w-full max-w-[1450px] p-4 sm:p-6">
+    <div className="data-page mx-auto w-full max-w-[1450px] p-4 sm:p-6">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div><h1 className="text-[26px] font-extrabold tracking-tight text-slate-900">Data</h1><p className="mt-1 text-sm text-slate-500">{rows.length} records in your workspace</p></div>
         <div className="flex flex-wrap gap-2">
