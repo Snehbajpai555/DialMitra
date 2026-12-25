@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
 import crudRoutes from './routes/crudRoutes.js';
 import teamRoutes from './routes/teamRoutes.js';
+import whatsappRoutes from './routes/whatsappRoutes.js';
 
 dotenv.config();
 const app = express();
@@ -18,6 +19,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/team', teamRoutes);
+app.use('/api/whatsapp', whatsappRoutes);
 app.use('/api', crudRoutes);
 
 const PORT = process.env.PORT || 5000;
