@@ -76,3 +76,8 @@ html[data-theme=dark] .admin-main input,html[data-theme=dark] .admin-main select
 html[data-theme=dark] .admin-main input::placeholder,html[data-theme=dark] .admin-main textarea::placeholder{color:#8e96ad}
 html[data-theme=dark] .admin-main table thead{background-color:#22263a}
 html[data-theme=dark] .admin-main table tbody tr:hover{background-color:#22263a}
+/* Sidebar highlight follows selected accent colour */
+.sidebar-link[aria-current=page]{
+  background:linear-gradient(110deg,var(--accent-strong),var(--accent-color))!important;
+  box-shadow:0 8px 18px color-mix(in srgb,var(--accent-color) 35%,transparent)!important;
+}
