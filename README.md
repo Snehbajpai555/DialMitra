@@ -61,10 +61,13 @@ Main route groups:
 - `/api/campaigns`
 - `/api/calls`
 - `/api/templates`
+- `/api/whatsapp/chats`
 
 Protected write routes require a JWT in `Authorization: Bearer <token>`.
 
 Supported roles are Admin, Manager, Team Leader, and Agent. Public registration creates Agent accounts only; administrators and managers create lower-level roles from Team according to their permissions. Team leaders can manage their assigned agents. Data imports accept CSV or XLSX files with `Name` and `Phone` columns; call-history imports match existing contacts by `Phone` and require `Outcome` or `Disposition`.
+
+WhatsApp conversations are stored in MongoDB. Agents can read and send messages only in their own conversations; administrators can monitor and reply to any agent conversation; managers and team leaders can read conversations for their assigned agents (managers also inherit assignments from their assigned team leaders). The chat API supports listing chats (`GET /api/whatsapp/chats`, with an optional authorized `agentId` filter), reading a conversation (`GET /api/whatsapp/chats/:chatId/messages`), creating or syncing an agent conversation (`POST /api/whatsapp/chats`), and appending a message (`POST /api/whatsapp/chats/:chatId/messages`). Existing browser-local chat history is synced under the agent account the first time that agent opens WhatsApp after this update.
 
 ## GitHub
 
